@@ -70,6 +70,7 @@ body.letter-open .sheet{filter:blur(5px)}
 .ticker .group{display:inline-flex;gap:44px;padding:4px 44px 4px 0;margin:0;list-style:none}
 .ticker li{display:inline-flex;gap:7px;align-items:baseline;font-variant-numeric:tabular-nums}
 .ticker .val{color:var(--ink)}
+.ticker li span:first-child{font-size:.72em;align-self:center}
 .ticker .up{color:var(--up)}
 .ticker .down{color:var(--down)}
 .ticker.run .track{animation:tick 40s linear infinite}
@@ -395,7 +396,7 @@ body.detail-open .sheet{padding-bottom:84px}
   function item(q) {
     var li = document.createElement('li');
     var dir = q.change > 0 ? 'up' : q.change < 0 ? 'down' : '';
-    var arrow = q.change > 0 ? '↑' : q.change < 0 ? '↓' : '–';
+    var arrow = q.change > 0 ? '▲' : q.change < 0 ? '▼' : '–';
     var parts = [
       [arrow, dir], [q.name, 'val'],
       [q.value.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 'val'],
