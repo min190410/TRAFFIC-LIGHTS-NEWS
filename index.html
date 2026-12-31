@@ -25,6 +25,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .light[data-s="g"] i:nth-child(3){background:var(--go);border-color:var(--go)}
 .light.gl,.light.big.gl{border:0;border-radius:0;padding:0;gap:0;width:71px;height:28px;margin:-6px -8px;background:center / contain no-repeat}
 .light.gl i{display:none}
+.light.big.gl.dot{width:58px;height:58px;margin:-18px}
+.slist .light.big.gl.dot{margin:-22px -18px}
 .light.big.gl{width:89px;height:35px;margin:-8px -10px}
 @media (max-width:720px){.light.big.gl{width:76px;height:30px;margin:-7px -9px}}
 .sample{font-family:var(--sans);font-size:12px;color:var(--muted);border:1px solid var(--rule);padding:1px 7px;margin-left:8px;vertical-align:middle;white-space:nowrap}
@@ -95,7 +97,7 @@ body.letter-open .sheet{filter:blur(5px)}
 .sigs[hidden],.slist[hidden]{display:none}
 .slist{flex:1;list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(58px,1fr);gap:8px}
 .slist li{display:flex;min-width:0}
-.slist .tile{flex:1;min-height:0;flex-direction:column;justify-content:center;gap:12px;padding:8px 6px;text-align:center;border:1px solid var(--rule)}
+.slist .tile{flex:1;min-height:0;flex-direction:column;justify-content:center;gap:9px;padding:6px 6px;text-align:center;border:1px solid var(--rule)}
 .slist .tile::after{content:none}
 .sigs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px;align-content:start}
 .sig{min-width:0}
@@ -507,9 +509,9 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
       L.lens.scale.z = 0.4;
       L.lens.position.set(L.x, 0, 0.3);
       scene.add(L.lens);
-      var ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.position.set(L.x, 0, 0.3);
-      scene.add(ring);
+      L.ring = new THREE.Mesh(ringGeo, ringMat);
+      L.ring.position.set(L.x, 0, 0.3);
+      scene.add(L.ring);
       L.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(L.rgb, HALO), transparent: true, depthTest: false }));
       L.glow.scale.set(2.1, 2.1, 1);
       L.glow.position.set(L.x, 0, 1);
@@ -534,12 +536,32 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
       renderer.render(scene, camera);
       pictures[state.key] = renderer.domElement.toDataURL('image/png');
     });
+    // 몸체 없이 켜진 불 하나만 담은 그림 (오늘의 시황 구역에서 사용)
+    var dots = {};
+    renderer.setSize(260, 260, false);
+    camera.left = -1.1; camera.right = 1.1; camera.top = 1.1; camera.bottom = -1.1;
+    camera.updateProjectionMatrix();
+    body.visible = false;
+    LAMPS.forEach(function (state) {
+      LAMPS.forEach(function (L) {
+        var lit = L === state;
+        L.lens.material = L.onMat;
+        L.lens.visible = L.ring.visible = L.glow.visible = lit;
+        L.spill.visible = false;
+        L.core.visible = false;
+      });
+      camera.position.x = state.x;
+      renderer.render(scene, camera);
+      dots[state.key] = renderer.domElement.toDataURL('image/png');
+    });
     renderer.dispose();
     if (renderer.forceContextLoss) renderer.forceContextLoss();
 
     Array.prototype.forEach.call(document.querySelectorAll('.light[data-s]'), function (el) {
-      var pic = pictures[el.getAttribute('data-s')];
+      var alone = !!el.closest('.sigs, .slist');
+      var pic = (alone ? dots : pictures)[el.getAttribute('data-s')];
       if (!pic) return;
+      if (alone) el.classList.add('dot');
       el.style.backgroundImage = 'url(' + pic + ')';
       el.classList.add('gl');
     });
