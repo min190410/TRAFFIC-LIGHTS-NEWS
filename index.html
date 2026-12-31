@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신호등 일보</title>
-<meta name="claude:search" content="고객에게 매 영업일 제공하는 시황 신문 신호등 일보. 들어오면 서명이 담긴 발행인의 글이 먼저 뜨고, 닫으면 머리기사와 9개 섹터가 신호등 색과 함께 한 화면에 보인다. 섹터를 누르면 그 섹터의 시황 페이지로 들어간다. 제호 아래로 주요 지수가 흐르며, 종이색 바탕에 먹색 글자를 쓴 조용하고 미니멀한 디자인이다. 일일 시황 브리핑이라고도 부른다.">
+<meta name="claude:search" content="고객에게 매 영업일 제공하는 시황 신문 신호등 일보. 들어오면 서명이 담긴 PB 코멘트이 먼저 뜨고, 닫으면 머리기사와 9개 섹터가 신호등 색과 함께 한 화면에 보인다. 섹터를 누르면 그 섹터의 시황 페이지로 들어간다. 제호 아래로 주요 지수가 흐르며, 종이색 바탕에 먹색 글자를 쓴 조용하고 미니멀한 디자인이다. 일일 시황 브리핑이라고도 부른다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700;900&display=swap">
 <style>
-/* 배치: 종이 한 장. 제호 → 머리기사 → 섹터 9개(PC 3단 3행, 휴대폰 1단) → 맺음. 그 위에 발행인의 글 한 장. */
+/* 배치: 종이 한 장. 제호 → 머리기사 → 섹터 9개(PC 3단 3행, 휴대폰 1단) → 맺음. 그 위에 PB 코멘트 한 장. */
 :root{color-scheme:light;--ground:#D5D5D5;--sheet:#E2E2E2;--note:#F1F1F0;--ink:#1E1E1E;--muted:#5C5C5C;--rule:#BDBDBD;--accent:#2F4A3C;--go:#2E8B47;--wait:#C9992E;--stop:#A8382C;--up:#A8382C;--down:#3D5F96;
 --serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",serif;--sans:var(--serif)}
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ body.letter-open .sheet{filter:blur(5px)}
     <div class="metarow">
       <p class="date">2026. 12. 31. 목</p>
       <p class="issue">제 128호</p>
-      <button class="reopen" id="reopen" type="button">발행인의 글</button>
+      <button class="reopen" id="reopen" type="button">PB 코멘트</button>
     </div>
   </header>
 
@@ -358,7 +358,7 @@ body.detail-open .sheet{padding-bottom:84px}
     if (returnFocus) reopen.focus({ preventScroll: true });
   }
 
-  // 그날 처음 들어올 때만 발행인의 글을 자동으로 띄운다.
+  // 그날 처음 들어올 때만 PB 코멘트을 자동으로 띄운다.
   if (seenToday()) {
     layer.style.transition = 'none';
     sheet.style.transition = 'none';
