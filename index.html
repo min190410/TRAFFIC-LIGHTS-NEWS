@@ -184,9 +184,11 @@ body.letter-open .sheet{filter:blur(5px)}
 .dname .word{font-weight:400}
 .detail h2{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.45;margin:14px 0 18px;text-wrap:balance;outline:none}
 .dbody{font-size:18px;line-height:1.9}
-.pager{display:flex;justify-content:space-between;gap:16px;margin-top:44px;padding-top:16px;border-top:1px solid var(--rule)}
+.pager{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(1120px,100%);display:flex;justify-content:space-between;gap:16px;padding:10px 56px 14px;background:var(--sheet);border-top:1px solid var(--ink)}
+body.detail-open .masthead,body.detail-open .ticker{display:none}
+body.detail-open .sheet{padding-bottom:84px}
 .pager a{font-family:var(--serif);font-size:16px;color:var(--ink);text-decoration:none;padding:8px 0}
-@media (max-width:720px){.detail{padding:14px 0 28px}.dname{margin-top:16px}.detail h2{font-size:25px}.dbody{font-size:17px;line-height:1.85}}
+@media (max-width:720px){.pager{padding:8px 18px 12px}.detail{padding:6px 0 28px}.dname{margin-top:16px}.detail h2{font-size:25px}.dbody{font-size:17px;line-height:1.85}}
 </style>
   <article class="detail" id="semiconductor" hidden>
     <a class="back" href="#front">← 전체 시황</a>
@@ -405,6 +407,7 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
     details.forEach(function (d) { if (d.id === id) el = d; });
     details.forEach(function (d) { d.hidden = d !== el; });
     front.hidden = !!el;
+    document.body.classList.toggle('detail-open', !!el);
     window.scrollTo(0, 0);
     if (el && moveFocus) el.querySelector('h2').focus({ preventScroll: true });
   }
