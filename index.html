@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신호등 일보</title>
+<meta name="claude:search" content="고객에게 매 영업일 제공하는 시황 신문 신호등 일보. 들어오면 서명이 담긴 발행인의 글이 먼저 뜨고, 닫으면 머리기사와 9개 섹터가 신호등 색과 함께 한 화면에 보인다. 섹터를 누르면 그 섹터의 시황 페이지로 들어간다. 제호 아래로 주요 지수가 흐르며, 종이색 바탕에 먹색 글자를 쓴 조용하고 미니멀한 디자인이다. 일일 시황 브리핑이라고도 부른다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 배치: 종이 한 장. 제호 → 머리기사 → 섹터 9개(PC 3단 3행, 휴대폰 1단) → 맺음. 그 위에 발행인의 글 한 장. */
+:root{color-scheme:light;--ground:#D5D5D5;--sheet:#E2E2E2;--note:#F1F1F0;--ink:#1E1E1E;--muted:#5C5C5C;--rule:#BDBDBD;--accent:#2F4A3C;--go:#2E8B47;--wait:#C9992E;--stop:#A8382C;--up:#A8382C;--down:#3D5F96;
+--serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",serif;--sans:var(--serif)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;min-height:100%;height:100%;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75;letter-spacing:-.03em;word-break:keep-all}
+body.letter-open{overflow:hidden}
+h1,h2,h3,p{margin:0}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.light{display:inline-flex;gap:4px;padding:3px 6px;border:1px solid var(--rule);border-radius:99px;vertical-align:middle;flex:none}
+.light i{width:9px;height:9px;border-radius:50%;border:1px solid var(--rule)}
+.light[data-s="r"] i:nth-child(1){background:var(--stop);border-color:var(--stop)}
+.light[data-s="y"] i:nth-child(2){background:var(--wait);border-color:var(--wait)}
+.light[data-s="g"] i:nth-child(3){background:var(--go);border-color:var(--go)}
+.light.gl,.light.big.gl{border:0;border-radius:0;padding:0;gap:0;width:71px;height:28px;margin:-6px -8px;background:center / contain no-repeat}
+.light.gl i{display:none}
+.light.big.gl{width:89px;height:35px;margin:-8px -10px}
+@media (max-width:720px){.light.big.gl{width:76px;height:30px;margin:-7px -9px}}
+.sample{font-family:var(--sans);font-size:12px;color:var(--muted);border:1px solid var(--rule);padding:1px 7px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+html,body,.letter,.ticker .view{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.letter::-webkit-scrollbar,.ticker .view::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="letter-open">
+
+<style>
+.sheet{max-width:1120px;margin:0 auto;background:var(--sheet);padding:46px 56px 28px;min-height:100%;display:flex;flex-direction:column;transition:filter .7s ease}
+body.letter-open .sheet{filter:blur(5px)}
+.masthead{border-top:4px double var(--ink);border-bottom:4px double var(--ink)}
+.masthead h1{font-family:var(--serif);font-weight:900;font-size:60px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);text-align:center;padding:28px 0 24px}
+.metarow{border-top:1px solid var(--ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:12px;padding:6px 0 7px;font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--ink)}
+.metarow .date{text-align:left}
+.metarow .issue{text-align:center}
+.reopen{justify-self:end;font:inherit;color:inherit;border-bottom:1px solid var(--ink);padding:0}
+@media (max-width:720px){
+  .sheet{padding:26px 18px 14px}
+  .masthead h1{font-size:38px;letter-spacing:-.02em;padding:20px 0 17px}
+  .metarow{font-size:13px;padding:5px 0}
+}
+</style>
+<main class="sheet" id="sheet">
+  <header class="masthead">
+    <h1>신호등 일보</h1>
+    <div class="metarow">
+      <p class="date">2026. 12. 31. 목</p>
+      <p class="issue">제 128호</p>
+      <button class="reopen" id="reopen" type="button">발행인의 글</button>
+    </div>
+  </header>
+
+<style>
+.ticker{display:flex;align-items:center;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.4;white-space:nowrap}
+.ticker .sample{margin:0 12px 0 0;flex:none}
+.ticker .view{flex:1;min-width:0;overflow:hidden}
+.ticker .track{display:inline-flex}
+.ticker .group{display:inline-flex;gap:44px;padding:4px 44px 4px 0;margin:0;list-style:none}
+.ticker li{display:inline-flex;gap:7px;align-items:baseline;font-variant-numeric:tabular-nums}
+.ticker .val{color:var(--ink)}
+.ticker .up{color:var(--up)}
+.ticker .down{color:var(--down)}
+.ticker.run .track{animation:tick 40s linear infinite}
+.ticker.run:hover .track{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker .view{overflow-x:auto}}
+</style>
+  <div class="ticker" id="ticker" aria-label="주요 지수">
+    <div class="view"><div class="track" id="track"><ul class="group" id="quotes"></ul></div></div>
+  </div>
+
+<style>
+/* 첫 화면: 머리기사와, 신호등 색별로 묶은 섹터가 스크롤 없이 한 화면에 들어온다 */
+.home{flex:1;display:flex;flex-direction:column;min-height:0}
+.home[hidden],.detail[hidden]{display:none}
+.lead{padding:34px 0 30px;text-align:left}
+.today{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap;margin-bottom:22px}
+.lead h2{font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.85;letter-spacing:-.035em;max-width:none;margin:0;text-wrap:balance}
+.secbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--ink);padding:14px 0 6px}
+.secbar h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.3}
+.toggle{display:inline-flex;border:1px solid var(--ink)}
+.toggle button{font-size:12px;line-height:1;padding:5px 10px;min-height:26px;color:var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.sigs[hidden],.slist[hidden]{display:none}
+.slist{flex:1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.slist li{flex:1;display:flex;min-height:44px}
+.slist .tile{flex:1;min-height:0;gap:18px;padding:4px 4px}
+.sigs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px;align-content:start}
+.sig{min-width:0}
+.sig ul{list-style:none;margin:0;padding:0}
+.ghead{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.3;min-height:54px;border-bottom:1px solid var(--ink)}
+.tile{display:flex;align-items:center;min-height:50px;padding:4px 4px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.tile::after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+.tile:hover{background:rgba(30,30,30,.05)}
+.tname{font-family:var(--serif);font-weight:500;font-size:17px;line-height:1.3}
+.sig .none{min-height:54px;display:flex;align-items:center;padding:0 4px;color:var(--muted);font-size:16px;border-bottom:1px solid var(--rule)}
+@media (max-width:720px){
+  .lead{padding:30px 0 30px;text-align:left}
+  .today{margin-bottom:16px;font-size:17px;gap:10px}
+  .lead h2{font-size:21px;line-height:1.8}
+  .secbar{padding:12px 0 4px}
+  .secbar h3{font-size:17px}
+  .toggle button{font-size:11.5px;padding:5px 9px}
+  .slist li{min-height:40px}
+  .slist .tile{gap:14px;padding:4px 2px}
+  .sigs{gap:0 12px}
+  .ghead{min-height:48px;font-size:15px;gap:6px}
+  .tile{min-height:46px;padding:4px 2px}
+  .tile::after{font-size:16px}
+  .tname{font-size:14px}
+  .sig .none{min-height:46px;padding:0 2px;font-size:14px}
+}
+</style>
+  <div class="home" id="front">
+    <section class="lead" aria-label="머리기사">
+      <p class="today"><span>오늘의 신호</span><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span></p>
+      <h2>올해 마지막 거래일, 시장은 큰 방향 없이 차분하게 한 해를 마무리했습니다.</h2>
+    </section>
+    <div class="secbar">
+      <h3>오늘의 시황</h3>
+      <div class="toggle" role="group" aria-label="보기 방식">
+        <button type="button" id="by-signal" aria-pressed="true">신호등</button>
+        <button type="button" id="by-sector" aria-pressed="false">섹터</button>
+      </div>
+    </div>
+    <ul class="slist" id="view-sector" hidden>
+      <li><a class="tile" href="#semiconductor"><span class="light big" data-s="g" role="img" aria-label="초록불"><i></i><i></i><i></i></span><span class="tname">반도체</span></a></li>
+      <li><a class="tile" href="#battery"><span class="light big" data-s="r" role="img" aria-label="빨간불"><i></i><i></i><i></i></span><span class="tname">2차전지</span></a></li>
+      <li><a class="tile" href="#auto"><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span><span class="tname">자동차</span></a></li>
+      <li><a class="tile" href="#bio"><span class="light big" data-s="g" role="img" aria-label="초록불"><i></i><i></i><i></i></span><span class="tname">바이오</span></a></li>
+      <li><a class="tile" href="#finance"><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span><span class="tname">금융</span></a></li>
+      <li><a class="tile" href="#shipbuilding"><span class="light big" data-s="g" role="img" aria-label="초록불"><i></i><i></i><i></i></span><span class="tname">조선 · 방산</span></a></li>
+      <li><a class="tile" href="#internet"><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span><span class="tname">인터넷 · 게임</span></a></li>
+      <li><a class="tile" href="#energy"><span class="light big" data-s="r" role="img" aria-label="빨간불"><i></i><i></i><i></i></span><span class="tname">에너지 · 화학</span></a></li>
+      <li><a class="tile" href="#consumer"><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span><span class="tname">소비재</span></a></li>
+    </ul>
+    <div class="sigs" id="view-signal">
+      <section class="sig" style="--n:4" aria-label="양호">
+        <h3 class="ghead"><span class="light big" data-s="g" role="img" aria-label="초록불"><i></i><i></i><i></i></span></h3>
+        <ul>
+        <li><a class="tile" href="#semiconductor"><span class="tname">반도체</span></a></li>
+        <li><a class="tile" href="#bio"><span class="tname">바이오</span></a></li>
+        <li><a class="tile" href="#shipbuilding"><span class="tname">조선 · 방산</span></a></li>
+        </ul>
+      </section>
+      <section class="sig" style="--n:5" aria-label="관망">
+        <h3 class="ghead"><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span></h3>
+        <ul>
+        <li><a class="tile" href="#auto"><span class="tname">자동차</span></a></li>
+        <li><a class="tile" href="#finance"><span class="tname">금융</span></a></li>
+        <li><a class="tile" href="#internet"><span class="tname">인터넷 · 게임</span></a></li>
+        <li><a class="tile" href="#consumer"><span class="tname">소비재</span></a></li>
+        </ul>
+      </section>
+      <section class="sig" style="--n:3" aria-label="주의">
+        <h3 class="ghead"><span class="light big" data-s="r" role="img" aria-label="빨간불"><i></i><i></i><i></i></span></h3>
+        <ul>
+        <li><a class="tile" href="#battery"><span class="tname">2차전지</span></a></li>
+        <li><a class="tile" href="#energy"><span class="tname">에너지 · 화학</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+<style>
+/* 섹터 페이지 */
+.detail{flex:1;width:100%;max-width:36em;margin:0 auto;padding:30px 0 36px}
+.back{display:inline-block;font-size:15px;color:var(--muted);text-decoration:none;padding:8px 0}
+.back:hover,.pager a:hover{color:var(--ink);text-decoration:underline}
+.dname{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:14px;font-weight:500;color:var(--muted)}
+.dname .word{font-weight:400}
+.detail h2{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.45;margin:14px 0 18px;text-wrap:balance;outline:none}
+.dbody{font-size:18px;line-height:1.9}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:44px;padding-top:16px;border-top:1px solid var(--rule)}
+.pager a{font-family:var(--serif);font-size:16px;color:var(--ink);text-decoration:none;padding:8px 0}
+@media (max-width:720px){.detail{padding:14px 0 28px}.dname{margin-top:16px}.detail h2{font-size:25px}.dbody{font-size:17px;line-height:1.85}}
+</style>
+  <article class="detail" id="semiconductor" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>반도체</span><span class="light" data-s="g" role="img" aria-label="초록불, 양호"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">연말에도 이어진 수요 기대</h2>
+    <p class="dbody">인공지능 서버용 부품 주문이 꾸준하다는 소식이 이어지며 업종 전반이 올랐습니다. 다만 거래량은 평소보다 적어 연초 흐름을 확인할 필요가 있습니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#consumer">← 소비재</a><a href="#battery">2차전지 →</a></nav>
+  </article>
+  <article class="detail" id="battery" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>2차전지</span><span class="light" data-s="r" role="img" aria-label="빨간불, 주의"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">재고 부담에 쉬어 가는 흐름</h2>
+    <p class="dbody">전기차 판매 속도가 더디다는 우려가 남아 약한 모습을 보였습니다. 원재료 가격은 큰 변화 없이 안정된 상태입니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#semiconductor">← 반도체</a><a href="#auto">자동차 →</a></nav>
+  </article>
+  <article class="detail" id="auto" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>자동차</span><span class="light" data-s="y" role="img" aria-label="노란불, 관망"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">환율을 지켜보는 구간</h2>
+    <p class="dbody">연간 판매 실적 발표를 앞두고 관망하는 분위기였습니다. 환율 움직임이 내년 초 실적 기대에 영향을 줄 변수로 꼽힙니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#battery">← 2차전지</a><a href="#bio">바이오 →</a></nav>
+  </article>
+  <article class="detail" id="bio" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>바이오</span><span class="light" data-s="g" role="img" aria-label="초록불, 양호"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">연초 학회 일정에 쏠린 관심</h2>
+    <p class="dbody">1월에 예정된 대형 학회를 앞두고 기대감이 반영되었습니다. 개별 기업 소식에 따라 등락 폭이 크게 갈리는 업종입니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#auto">← 자동차</a><a href="#finance">금융 →</a></nav>
+  </article>
+  <article class="detail" id="finance" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>금융</span><span class="light" data-s="y" role="img" aria-label="노란불, 관망"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">배당 기준일 이후 숨 고르기</h2>
+    <p class="dbody">배당을 받을 권리가 확정된 뒤 나타나는 통상적인 조정이 있었습니다. 금리 전망에는 뚜렷한 변화가 없었습니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#bio">← 바이오</a><a href="#shipbuilding">조선 · 방산 →</a></nav>
+  </article>
+  <article class="detail" id="shipbuilding" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>조선 · 방산</span><span class="light" data-s="g" role="img" aria-label="초록불, 양호"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">수주 소식이 받친 하루</h2>
+    <p class="dbody">연말 수주 공시가 이어지며 견조한 흐름을 유지했습니다. 이미 확보한 일감이 많아 실적 가시성이 높다는 평가가 계속됩니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#finance">← 금융</a><a href="#internet">인터넷 · 게임 →</a></nav>
+  </article>
+  <article class="detail" id="internet" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>인터넷 · 게임</span><span class="light" data-s="y" role="img" aria-label="노란불, 관망"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">특이사항 없음</h2>
+    <p class="dbody">업종 전반에 눈에 띄는 변화가 없었습니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#shipbuilding">← 조선 · 방산</a><a href="#energy">에너지 · 화학 →</a></nav>
+  </article>
+  <article class="detail" id="energy" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>에너지 · 화학</span><span class="light" data-s="r" role="img" aria-label="빨간불, 주의"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">유가 약세가 누른 분위기</h2>
+    <p class="dbody">국제 유가가 내리면서 정유와 화학 업종이 함께 약했습니다. 제품 가격과 원료 가격의 차이가 회복되는지가 관건입니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#internet">← 인터넷 · 게임</a><a href="#consumer">소비재 →</a></nav>
+  </article>
+  <article class="detail" id="consumer" hidden>
+    <a class="back" href="#front">← 전체 시황</a>
+    <p class="dname"><span>소비재</span><span class="light" data-s="y" role="img" aria-label="노란불, 관망"><i></i><i></i><i></i></span></p>
+    <h2 tabindex="-1">연말 소비 지표를 기다리며</h2>
+    <p class="dbody">화장품과 음식료 모두 좁은 범위에서 움직였습니다. 1월 초에 나올 수출 통계가 다음 방향을 정할 것으로 보입니다.</p>
+    <nav class="pager" aria-label="다른 섹터"><a href="#energy">← 에너지 · 화학</a><a href="#semiconductor">반도체 →</a></nav>
+  </article>
+
+<style>
+.closing{padding-top:14px}
+.closing .notice{font-size:13px;color:var(--stop);text-align:center;white-space:nowrap}
+@media (max-width:720px){.closing{padding-top:10px}.closing .notice{font-size:11.5px;letter-spacing:-.01em}}
+</style>
+  <footer class="closing">
+    <p class="notice">본 자료는 시황 정보 제공을 위한 것이며 투자 권유가 아닙니다.</p>
+  </footer>
+</main>
+
+<style>
+.letter-layer{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(226,226,226,.55);opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .7s ease}
+.letter{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--note);border:1px solid var(--rule);box-shadow:0 20px 60px rgba(50,42,28,.14);padding:40px 38px 34px;font-family:var(--serif)}
+.letter .date{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.letter h2{font-weight:500;font-size:19px;margin:18px 0 16px}
+.letter .body p{font-size:17px;line-height:1.85}
+.letter .body p+p{margin-top:12px}
+.sign{margin-top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.sign svg{width:120px;height:44px;display:block}
+.sign .who{font-size:16px}
+.go:hover{background:var(--ink);color:var(--note)}
+.go{display:block;width:100%;margin-top:26px;border:1px solid var(--ink);padding:12px;min-height:48px;font-family:var(--serif);font-size:16px}
+@media (max-width:480px){.letter{padding:28px 24px 24px}.letter .body p{font-size:16.5px;line-height:1.8}}
+</style>
+<div class="letter-layer" id="layer">
+  <section class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-to">
+    <p class="date">2026. 12. 31. 목</p>
+    <h2 id="letter-to">고객님께</h2>
+    <div class="body">
+      <p>올해 마지막 거래일입니다. 시장은 큰 움직임 없이 조용히 한 해를 닫았습니다.</p>
+      <p>반도체와 조선은 마지막 날까지 단단했고, 2차전지와 화학은 쉬어 가는 모습이었습니다. 거래가 한산했던 만큼 오늘의 등락에 큰 의미를 두기는 어렵습니다.</p>
+      <p>새해 첫 주에는 수출 통계와 주요 기업의 실적 전망이 차례로 나옵니다. 그 흐름을 차분히 살펴 다시 전해 드리겠습니다.</p>
+    </div>
+    <div class="sign">
+      <svg viewBox="0 0 120 44" role="img" aria-label="서명 자리" fill="none" stroke="#23211D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30 C18 8 26 8 24 24 C22 36 34 14 42 16 C50 18 40 34 52 26 C62 19 66 12 72 18 C78 24 70 32 82 26 C92 21 100 20 112 24"/></svg>
+      <p class="who">정명재 드림</p>
+    </div>
+    <button class="go" id="go" type="button">오늘의 시황 보기</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var layer = document.getElementById('layer');
+  var sheet = document.getElementById('sheet');
+  var go = document.getElementById('go');
+  var reopen = document.getElementById('reopen');
+  var KEY = 'daily-brief-letter-seen';
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function seenToday() {
+    try { return localStorage.getItem(KEY) === today(); } catch (e) { return false; }
+  }
+  function markSeen() {
+    try { localStorage.setItem(KEY, today()); } catch (e) {}
+  }
+  function openLetter() {
+    body.classList.add('letter-open');
+    sheet.inert = true;
+    go.focus({ preventScroll: true });
+  }
+  function closeLetter(returnFocus) {
+    body.classList.remove('letter-open');
+    sheet.inert = false;
+    markSeen();
+    if (returnFocus) reopen.focus({ preventScroll: true });
+  }
+
+  // 그날 처음 들어올 때만 발행인의 글을 자동으로 띄운다.
+  if (seenToday()) {
+    layer.style.transition = 'none';
+    sheet.style.transition = 'none';
+    body.classList.remove('letter-open');
+    requestAnimationFrame(function () { layer.style.transition = ''; sheet.style.transition = ''; });
+  } else {
+    sheet.inert = true;
+  }
+
+  go.addEventListener('click', function () { closeLetter(false); });
+  reopen.addEventListener('click', openLetter);
+  layer.addEventListener('click', function (e) { if (e.target === layer) closeLetter(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && body.classList.contains('letter-open')) closeLetter(true);
+  });
+})();
+</script>
+<script>
+/* 지수 띠. 지금은 예시 수치이며, 실제 사이트에서는 QUOTES를 시세 제공처에서 받아 온 값으로 바꾸고 renderQuotes를 다시 부르면 된다. */
+(function () {
+  var QUOTES = [
+    { name: '코스닥', value: 779.11, change: 2.27 },
+    { name: '코스피200', value: 786.79, change: -1.67 },
+    { name: 'S&P 500', value: 7331.44, change: -0.84 },
+    { name: '나스닥', value: 24729.82, change: -0.83 },
+    { name: '다우존스', value: 49962.51, change: -0.98 }
+  ];
+  var ticker = document.getElementById('ticker');
+  var track = document.getElementById('track');
+  var list = document.getElementById('quotes');
+
+  function item(q) {
+    var li = document.createElement('li');
+    var dir = q.change > 0 ? 'up' : q.change < 0 ? 'down' : '';
+    var arrow = q.change > 0 ? '↑' : q.change < 0 ? '↓' : '–';
+    var parts = [
+      [arrow, dir], [q.name, 'val'],
+      [q.value.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 'val'],
+      [(q.change > 0 ? '+' : '') + q.change.toFixed(2) + '%', dir]
+    ];
+    parts.forEach(function (p) {
+      var span = document.createElement('span');
+      span.textContent = p[0];
+      if (p[1]) span.className = p[1];
+      li.appendChild(span);
+    });
+    return li;
+  }
+  function renderQuotes(quotes) {
+    list.textContent = '';
+    quotes.forEach(function (q) { list.appendChild(item(q)); });
+    // 끊김 없이 흐르도록 화면 너비를 채울 만큼 반복한 뒤, 같은 묶음을 하나 더 붙인다.
+    var base = list.children.length, guard = 0;
+    while (list.scrollWidth < ticker.clientWidth && guard++ < 8) {
+      for (var i = 0; i < base; i++) list.appendChild(list.children[i].cloneNode(true));
+    }
+    var old = track.querySelector('[aria-hidden]');
+    if (old) old.remove();
+    var copy = list.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.setAttribute('aria-hidden', 'true');
+    track.appendChild(copy);
+    ticker.classList.add('run');
+  }
+  renderQuotes(QUOTES);
+  window.renderQuotes = renderQuotes;
+})();
+</script>
+<script>
+/* 섹터 칸을 누르면 주소 끝의 #이름이 바뀌고, 그 이름에 맞는 섹터 페이지를 보여준다. */
+(function () {
+  var front = document.getElementById('front');
+  var details = Array.prototype.slice.call(document.querySelectorAll('.detail'));
+  function route(moveFocus) {
+    var id = location.hash.slice(1);
+    var el = null;
+    details.forEach(function (d) { if (d.id === id) el = d; });
+    details.forEach(function (d) { d.hidden = d !== el; });
+    front.hidden = !!el;
+    window.scrollTo(0, 0);
+    if (el && moveFocus) el.querySelector('h2').focus({ preventScroll: true });
+  }
+  window.addEventListener('hashchange', function () { route(true); });
+  route(false);
+})();
+</script>
+<script>
+/* 섹터 시황 보기 방식: 신호등별(3열) / 섹터별(목록). 고른 방식은 이 브라우저에 기억해 둔다. */
+(function () {
+  var KEY = 'daily-brief-view';
+  var bySignal = document.getElementById('by-signal');
+  var bySector = document.getElementById('by-sector');
+  var viewSignal = document.getElementById('view-signal');
+  var viewSector = document.getElementById('view-sector');
+  function show(mode) {
+    var sector = mode === 'sector';
+    viewSector.hidden = !sector;
+    viewSignal.hidden = sector;
+    bySector.setAttribute('aria-pressed', sector ? 'true' : 'false');
+    bySignal.setAttribute('aria-pressed', sector ? 'false' : 'true');
+    try { localStorage.setItem(KEY, sector ? 'sector' : 'signal'); } catch (e) {}
+  }
+  bySignal.addEventListener('click', function () { show('signal'); });
+  bySector.addEventListener('click', function () { show('sector'); });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === 'sector') show('sector');
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 신호등 그림. three.js로 검은 신호등 몸체와 불 켜진 등을 세 가지 상태(빨강·노랑·초록)로 한 번씩만 그린 뒤,
+   그 그림을 화면의 모든 신호등 자리에 다시 쓴다. three.js나 3D 그리기가 안 되는 기기에서는 기존의 점 세 개가 그대로 보인다. */
+(function () {
+  if (!window.THREE) return;
+  try {
+    var W = 660, H = 260;
+    var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setClearColor(0x000000, 0);
+
+    var scene = new THREE.Scene();
+    var halfH = 1.1, halfW = halfH * W / H;
+    var camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 50);
+    camera.position.set(0, 0, 10);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    var key = new THREE.DirectionalLight(0xffffff, 0.22);
+    key.position.set(-2.5, 3.5, 6);
+    scene.add(key);
+
+    // 몸체: 모서리가 둥근 검은 판
+    var bw = 3.3, bh = 1.2, r = 0.6;
+    var shape = new THREE.Shape();
+    shape.moveTo(-bw / 2 + r, -bh / 2);
+    shape.lineTo(bw / 2 - r, -bh / 2);
+    shape.absarc(bw / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    shape.lineTo(-bw / 2 + r, bh / 2);
+    shape.absarc(-bw / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+    var bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 6, curveSegments: 32 });
+    var body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 1, metalness: 0 }));
+    scene.add(body);
+
+    // 가운데가 가장 밝고 바깥으로 갈수록 천천히 옅어지는 둥근 빛
+    function glowTexture(rgb, stops) {
+      var c = document.createElement('canvas');
+      c.width = c.height = 256;
+      var g = c.getContext('2d');
+      var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      stops.forEach(function (st) { grad.addColorStop(st[0], 'rgba(' + rgb + ',' + st[1] + ')'); });
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    var HALO = [[0, 0.7], [0.18, 0.5], [0.36, 0.24], [0.6, 0.09], [0.82, 0.025], [1, 0]];
+    var CORE = [[0, 0.5], [0.4, 0.16], [1, 0]];
+
+    var LAMPS = [
+      { key: 'r', x: -1.05, on: 0xE64A32, off: 0x1d1211, rgb: '230,74,50' },
+      { key: 'y', x: 0, on: 0xF5B324, off: 0x1d1a10, rgb: '245,179,36' },
+      { key: 'g', x: 1.05, on: 0x24B24A, off: 0x0f1c12, rgb: '36,178,74' }
+    ];
+    var lensGeo = new THREE.SphereGeometry(0.36, 48, 32);
+    var ringGeo = new THREE.TorusGeometry(0.39, 0.035, 16, 64);
+    var ringMat = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 1, metalness: 0 });
+    var coreTex = glowTexture('255,250,235', CORE);
+
+    LAMPS.forEach(function (L) {
+      L.offMat = new THREE.MeshStandardMaterial({ color: L.off, roughness: 1, metalness: 0 });
+      L.onMat = new THREE.MeshBasicMaterial({ color: L.on });
+      L.lens = new THREE.Mesh(lensGeo, L.offMat);
+      L.lens.scale.z = 0.4;
+      L.lens.position.set(L.x, 0, 0.3);
+      scene.add(L.lens);
+      var ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.set(L.x, 0, 0.3);
+      scene.add(ring);
+      L.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(L.rgb, HALO), transparent: true, depthTest: false }));
+      L.glow.scale.set(2.1, 2.1, 1);
+      L.glow.position.set(L.x, 0, 1);
+      scene.add(L.glow);
+      L.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreTex, transparent: true, depthTest: false }));
+      L.core.scale.set(0.46, 0.46, 1);
+      L.core.position.set(L.x, 0, 1.1);
+      scene.add(L.core);
+      L.spill = new THREE.PointLight(L.on, 2.6, 2.2, 2);
+      L.spill.position.set(L.x, 0, 0.75);
+      scene.add(L.spill);
+    });
+
+    var pictures = {};
+    LAMPS.forEach(function (state) {
+      LAMPS.forEach(function (L) {
+        var lit = L === state;
+        L.lens.material = lit ? L.onMat : L.offMat;
+        L.glow.visible = L.core.visible = L.spill.visible = lit;
+      });
+      renderer.render(scene, camera);
+      pictures[state.key] = renderer.domElement.toDataURL('image/png');
+    });
+    renderer.dispose();
+    if (renderer.forceContextLoss) renderer.forceContextLoss();
+
+    Array.prototype.forEach.call(document.querySelectorAll('.light[data-s]'), function (el) {
+      var pic = pictures[el.getAttribute('data-s')];
+      if (!pic) return;
+      el.style.backgroundImage = 'url(' + pic + ')';
+      el.classList.add('gl');
+    });
+  } catch (e) { /* 그리기에 실패하면 점 세 개 표시를 그대로 둔다 */ }
+})();
+</script>
+</body>
+</html>
