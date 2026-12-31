@@ -91,9 +91,11 @@ body.letter-open .sheet{filter:blur(5px)}
 .lead h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.85;letter-spacing:-.035em;max-width:none;margin:0;text-wrap:balance}
 .secbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--ink);padding:14px 0 6px}
 .secbar h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.3}
-.toggle{display:inline-flex;border:1px solid var(--ink)}
-.toggle button{font-size:12px;line-height:1;padding:5px 10px;min-height:26px;color:var(--ink)}
-.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.toggle{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);padding:3px}
+.toggle::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--ink);transition:transform .28s ease}
+.toggle[data-mode="sector"]::before{transform:translateX(100%)}
+.toggle button{position:relative;z-index:1;font-size:12px;line-height:1;padding:5px 12px;min-height:24px;color:var(--ink);text-align:center;transition:color .28s ease}
+.toggle button[aria-pressed="true"]{color:var(--sheet)}
 .sigs[hidden],.slist[hidden]{display:none}
 .slist{flex:1;list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(58px,1fr);gap:8px}
 .slist li{display:flex;min-width:0}
@@ -115,7 +117,7 @@ body.letter-open .sheet{filter:blur(5px)}
   .lead h2{font-size:17.5px;line-height:1.8}
   .secbar{padding:12px 0 4px}
   .secbar h3{font-size:17px}
-  .toggle button{font-size:11.5px;padding:5px 9px}
+  .toggle button{font-size:11.5px;padding:5px 11px}
   .slist{gap:6px;padding-top:6px;grid-auto-rows:minmax(64px,1fr)}
   .slist .tile{gap:8px;padding:6px 2px}
   .sigs{gap:0 12px}
@@ -133,7 +135,7 @@ body.letter-open .sheet{filter:blur(5px)}
     </section>
     <div class="secbar">
       <h3>오늘의 시황</h3>
-      <div class="toggle" role="group" aria-label="보기 방식">
+      <div class="toggle" id="toggle" data-mode="signal" role="group" aria-label="보기 방식">
         <button type="button" id="by-signal" aria-pressed="true">신호등</button>
         <button type="button" id="by-sector" aria-pressed="false">섹터</button>
       </div>
@@ -460,6 +462,7 @@ body.detail-open .sheet{padding-bottom:84px}
     viewSignal.hidden = sector;
     bySector.setAttribute('aria-pressed', sector ? 'true' : 'false');
     bySignal.setAttribute('aria-pressed', sector ? 'false' : 'true');
+    document.getElementById('toggle').setAttribute('data-mode', sector ? 'sector' : 'signal');
     try { localStorage.setItem(KEY, sector ? 'sector' : 'signal'); } catch (e) {}
   }
   bySignal.addEventListener('click', function () { show('signal'); });
