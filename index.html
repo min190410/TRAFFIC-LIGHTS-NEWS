@@ -546,6 +546,8 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
       LAMPS.forEach(function (L) {
         var lit = L === state;
         L.lens.material = L.onMat;
+        // 테두리는 검정 대신 불빛과 같은 계열의 조금 어두운 색
+        L.ring.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(L.on).multiplyScalar(0.8) });
         L.lens.visible = L.ring.visible = L.glow.visible = lit;
         L.spill.visible = false;
         L.core.visible = false;
