@@ -18,19 +18,15 @@ body.letter-open{overflow:hidden}
 h1,h2,h3,p{margin:0}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.light{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid var(--ink);border-radius:6px;vertical-align:middle;flex:none}
-.light i{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted)}
-.light[data-s="r"] i:nth-child(1){background:var(--ht-r-s,var(--stop)) center / cover no-repeat;border-color:var(--stop)}
-.light[data-s="y"] i:nth-child(2){background:var(--ht-y-s,var(--wait)) center / cover no-repeat;border-color:var(--wait)}
-.light[data-s="g"] i:nth-child(3){background:var(--ht-g-s,var(--go)) center / cover no-repeat;border-color:var(--go)}
-.today .light[data-s="r"] i:nth-child(1){background-image:var(--ht-r,none);border-color:var(--ht-edge,var(--stop))}
-.today .light[data-s="y"] i:nth-child(2){background-image:var(--ht-y,none);border-color:var(--ht-edge,var(--wait))}
-.today .light[data-s="g"] i:nth-child(3){background-image:var(--ht-g,none);border-color:var(--ht-edge,var(--go))}
-.light.big{gap:6px;padding:5px 9px;border-radius:7px}
-.light.big i{width:12px;height:12px}
-.today .light.big{gap:16px;padding:14px 22px;border-width:1.5px;border-radius:14px}
-.today .light.big i{width:34px;height:34px;border-width:1.5px}
-@media (max-width:720px){.today .light.big{gap:14px;padding:12px 18px;border-radius:12px}.today .light.big i{width:30px;height:30px}}
+.light{display:inline-flex;gap:4px;padding:3px 6px;border:1px solid var(--rule);border-radius:99px;vertical-align:middle;flex:none}
+.light i{width:9px;height:9px;border-radius:50%;border:1px solid var(--rule)}
+.light[data-s="r"] i:nth-child(1){background:var(--stop);border-color:var(--stop)}
+.light[data-s="y"] i:nth-child(2){background:var(--wait);border-color:var(--wait)}
+.light[data-s="g"] i:nth-child(3){background:var(--go);border-color:var(--go)}
+.light.gl,.light.big.gl{border:0;border-radius:0;padding:0;gap:0;width:71px;height:28px;margin:-6px -8px;background:center / contain no-repeat}
+.light.gl i{display:none}
+.light.big.gl{width:89px;height:35px;margin:-8px -10px}
+@media (max-width:720px){.light.big.gl{width:76px;height:30px;margin:-7px -9px}}
 .sample{font-family:var(--sans);font-size:12px;color:var(--muted);border:1px solid var(--rule);padding:1px 7px;margin-left:8px;vertical-align:middle;white-space:nowrap}
 html,body,.letter,.ticker .view{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.letter::-webkit-scrollbar,.ticker .view::-webkit-scrollbar{display:none}
@@ -89,6 +85,7 @@ body.letter-open .sheet{filter:blur(5px)}
 .home[hidden],.detail[hidden]{display:none}
 .lead{padding:20px 0 22px;text-align:left}
 .today{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap;margin-bottom:14px}
+.today .light.big.gl{width:267px;height:105px;margin:-18px -54px -20px}
 .lead h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.85;letter-spacing:-.035em;max-width:none;margin:0;text-wrap:balance}
 .secbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--ink);padding:14px 0 6px}
 .secbar h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.3}
@@ -96,9 +93,9 @@ body.letter-open .sheet{filter:blur(5px)}
 .toggle button{font-size:12px;line-height:1;padding:5px 10px;min-height:26px;color:var(--ink)}
 .toggle button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
 .sigs[hidden],.slist[hidden]{display:none}
-.slist{flex:1;list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(54px,1fr);gap:8px}
+.slist{flex:1;list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(58px,1fr);gap:8px}
 .slist li{display:flex;min-width:0}
-.slist .tile{flex:1;min-height:0;flex-direction:column;justify-content:center;gap:7px;padding:5px 6px;text-align:center;border:1px solid var(--rule)}
+.slist .tile{flex:1;min-height:0;flex-direction:column;justify-content:center;gap:12px;padding:8px 6px;text-align:center;border:1px solid var(--rule)}
 .slist .tile::after{content:none}
 .sigs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px;align-content:start}
 .sig{min-width:0}
@@ -112,6 +109,7 @@ body.letter-open .sheet{filter:blur(5px)}
 @media (max-width:720px){
   .lead{padding:16px 0 18px;text-align:left}
   .today{margin-bottom:10px;font-size:17px;gap:10px}
+  .today .light.big.gl{width:228px;height:90px;margin:-15px -46px -17px}
   .lead h2{font-size:17.5px;line-height:1.8}
   .secbar{padding:12px 0 4px}
   .secbar h3{font-size:17px}
@@ -437,38 +435,112 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
   if (saved === 'sector') show('sector');
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* 켜진 등을 망점 인쇄처럼 채운다. 가운데는 점이 크고 촘촘하며 가장자리로 갈수록 점이 작아진다.
-   그림을 만들지 못하는 기기에서는 켜진 등이 한 가지 색으로 채워진다. */
+/* 신호등 그림. three.js로 검은 신호등 몸체와 불 켜진 등을 세 가지 상태(빨강·노랑·초록)로 한 번씩만 그린 뒤,
+   그 그림을 화면의 모든 신호등 자리에 다시 쓴다. three.js나 3D 그리기가 안 되는 기기에서는 기존의 점 세 개가 그대로 보인다. */
 (function () {
-  function halftone(color, n, fade) {
-    var S = 240, R = S / 2, cell = S / n;
-    var c = document.createElement('canvas');
-    c.width = c.height = S;
-    var g = c.getContext('2d');
-    g.fillStyle = color;
-    for (var i = -n; i <= n; i++) {
-      for (var j = -n; j <= n; j++) {
-        var x = R + (i - j) * cell * 0.7071, y = R + (i + j) * cell * 0.7071;
-        var d = Math.hypot(x - R, y - R) / R;
-        if (d > 1) continue;
-        var r = cell * 0.5 * (1.04 - fade * Math.pow(d, 1.5));
-        g.beginPath();
-        g.arc(x, y, r, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-    return 'url(' + c.toDataURL('image/png') + ')';
-  }
+  if (!window.THREE) return;
   try {
-    var root = document.documentElement, css = getComputedStyle(root);
-    [['r', '--stop'], ['y', '--wait'], ['g', '--go']].forEach(function (p) {
-      var color = css.getPropertyValue(p[1]).trim();
-      root.style.setProperty('--ht-' + p[0], halftone(color, 11, 0.66));
-      root.style.setProperty('--ht-' + p[0] + '-s', halftone(color, 4, 0.3));
+    var W = 660, H = 260;
+    var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setClearColor(0x000000, 0);
+
+    var scene = new THREE.Scene();
+    var halfH = 1.1, halfW = halfH * W / H;
+    var camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 50);
+    camera.position.set(0, 0, 10);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+    var key = new THREE.DirectionalLight(0xffffff, 0);
+    key.position.set(-2.5, 3.5, 6);
+    scene.add(key);
+
+    // 몸체: 모서리를 살짝 굴린 검은 판. 반사광 없이 평평하게 보이도록 방향 조명은 쓰지 않는다
+    var bw = 3.3, bh = 1.2, r = 0.16;
+    var shape = new THREE.Shape();
+    shape.moveTo(-bw / 2 + r, -bh / 2);
+    shape.lineTo(bw / 2 - r, -bh / 2);
+    shape.absarc(bw / 2 - r, -bh / 2 + r, r, -Math.PI / 2, 0, false);
+    shape.lineTo(bw / 2, bh / 2 - r);
+    shape.absarc(bw / 2 - r, bh / 2 - r, r, 0, Math.PI / 2, false);
+    shape.lineTo(-bw / 2 + r, bh / 2);
+    shape.absarc(-bw / 2 + r, bh / 2 - r, r, Math.PI / 2, Math.PI, false);
+    shape.lineTo(-bw / 2, -bh / 2 + r);
+    shape.absarc(-bw / 2 + r, -bh / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+    var bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: false, curveSegments: 24 });
+    var body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 1, metalness: 0 }));
+    scene.add(body);
+
+    // 가운데가 가장 밝고 바깥으로 갈수록 천천히 옅어지는 둥근 빛
+    function glowTexture(rgb, stops) {
+      var c = document.createElement('canvas');
+      c.width = c.height = 256;
+      var g = c.getContext('2d');
+      var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      stops.forEach(function (st) { grad.addColorStop(st[0], 'rgba(' + rgb + ',' + st[1] + ')'); });
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    var HALO = [[0, 0.7], [0.18, 0.5], [0.36, 0.24], [0.6, 0.09], [0.82, 0.025], [1, 0]];
+    var CORE = [[0, 0.5], [0.4, 0.16], [1, 0]];
+
+    var LAMPS = [
+      { key: 'r', x: -1.05, on: 0xE64A32, off: 0x1d1211, rgb: '230,74,50' },
+      { key: 'y', x: 0, on: 0xF5B324, off: 0x1d1a10, rgb: '245,179,36' },
+      { key: 'g', x: 1.05, on: 0x24B24A, off: 0x0f1c12, rgb: '36,178,74' }
+    ];
+    var lensGeo = new THREE.SphereGeometry(0.36, 48, 32);
+    var ringGeo = new THREE.TorusGeometry(0.39, 0.035, 16, 64);
+    var ringMat = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 1, metalness: 0 });
+    var coreTex = glowTexture('255,250,235', CORE);
+
+    LAMPS.forEach(function (L) {
+      L.offMat = new THREE.MeshStandardMaterial({ color: L.off, roughness: 1, metalness: 0 });
+      L.onMat = new THREE.MeshBasicMaterial({ color: L.on });
+      L.lens = new THREE.Mesh(lensGeo, L.offMat);
+      L.lens.scale.z = 0.4;
+      L.lens.position.set(L.x, 0, 0.3);
+      scene.add(L.lens);
+      var ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.set(L.x, 0, 0.3);
+      scene.add(ring);
+      L.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(L.rgb, HALO), transparent: true, depthTest: false }));
+      L.glow.scale.set(2.1, 2.1, 1);
+      L.glow.position.set(L.x, 0, 1);
+      scene.add(L.glow);
+      L.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreTex, transparent: true, depthTest: false }));
+      L.core.scale.set(0.46, 0.46, 1);
+      L.core.position.set(L.x, 0, 1.1);
+      scene.add(L.core);
+      L.spill = new THREE.PointLight(L.on, 2.6, 2.2, 2);
+      L.spill.position.set(L.x, 0, 0.75);
+      scene.add(L.spill);
     });
-    root.style.setProperty('--ht-edge', 'transparent');
-  } catch (e) {}
+
+    var pictures = {};
+    LAMPS.forEach(function (state) {
+      LAMPS.forEach(function (L) {
+        var lit = L === state;
+        L.lens.material = lit ? L.onMat : L.offMat;
+        L.glow.visible = L.spill.visible = lit;
+        L.core.visible = false;
+      });
+      renderer.render(scene, camera);
+      pictures[state.key] = renderer.domElement.toDataURL('image/png');
+    });
+    renderer.dispose();
+    if (renderer.forceContextLoss) renderer.forceContextLoss();
+
+    Array.prototype.forEach.call(document.querySelectorAll('.light[data-s]'), function (el) {
+      var pic = pictures[el.getAttribute('data-s')];
+      if (!pic) return;
+      el.style.backgroundImage = 'url(' + pic + ')';
+      el.classList.add('gl');
+    });
+  } catch (e) { /* 그리기에 실패하면 점 세 개 표시를 그대로 둔다 */ }
 })();
 </script>
 </body>
