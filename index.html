@@ -542,13 +542,31 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
     camera.left = -1.1; camera.right = 1.1; camera.top = 1.1; camera.bottom = -1.1;
     camera.updateProjectionMatrix();
     body.visible = false;
+    // 불 하나: 가운데는 한 가지 색, 가장자리 끝에서만 아주 얇게 조금 어두워지는 원판
+    function discTexture(hex) {
+      var c = document.createElement('canvas');
+      c.width = c.height = 256;
+      var g = c.getContext('2d');
+      var base = new THREE.Color(hex), edge = base.clone().multiplyScalar(0.84);
+      var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, '#' + base.getHexString());
+      grad.addColorStop(0.86, '#' + base.getHexString());
+      grad.addColorStop(1, '#' + edge.getHexString());
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    LAMPS.forEach(function (L) {
+      L.disc = new THREE.Mesh(new THREE.CircleGeometry(0.4, 96), new THREE.MeshBasicMaterial({ map: discTexture(L.on) }));
+      L.disc.position.set(L.x, 0, 0.6);
+      L.disc.visible = false;
+      scene.add(L.disc);
+    });
     LAMPS.forEach(function (state) {
       LAMPS.forEach(function (L) {
         var lit = L === state;
-        L.lens.material = L.onMat;
-        // 테두리는 검정 대신 불빛과 같은 계열의 조금 어두운 색
-        L.ring.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(L.on).multiplyScalar(0.8) });
-        L.lens.visible = L.ring.visible = L.glow.visible = lit;
+        L.lens.visible = L.ring.visible = false;
+        L.disc.visible = L.glow.visible = lit;
         L.spill.visible = false;
         L.core.visible = false;
       });
