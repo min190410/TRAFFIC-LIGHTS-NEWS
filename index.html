@@ -324,10 +324,12 @@ body.detail-open .sheet{padding-bottom:84px}
 .sig{padding:0 22px}
 .sig:first-child{padding-left:0}
 .sig:last-child{padding-right:0}
-.sig + .sig{border-left:1px solid var(--rule)}
+.sig{position:relative}
+.sig + .sig::before{content:"";position:absolute;left:0;top:12px;bottom:8px;width:1px;background:var(--rule)}
 .slist{gap:0;padding-top:0}
-.slist li:nth-child(n+4){border-top:1px solid var(--rule)}
-.slist li:not(:nth-child(3n+1)){border-left:1px solid var(--rule)}
+.slist li{position:relative}
+.slist li:nth-child(n+4)::after{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:var(--rule)}
+.slist li:not(:nth-child(3n+1))::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:var(--rule)}
 .slist .tile{border:0}
 @media (max-width:720px){
   .sig{padding:0 7px}
