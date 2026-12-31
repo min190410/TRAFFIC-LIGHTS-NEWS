@@ -542,7 +542,7 @@ body.detail-open .sheet{padding-bottom:84px}
       L.ring.position.set(L.x, 0, 0.3);
       scene.add(L.ring);
       L.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(L.rgb, HALO), transparent: true, depthTest: false }));
-      L.glow.scale.set(2.1, 2.1, 1);
+      L.glow.scale.set(1.7, 1.7, 1);
       L.glow.position.set(L.x, 0, 1);
       scene.add(L.glow);
       L.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreTex, transparent: true, depthTest: false }));
@@ -596,6 +596,7 @@ body.detail-open .sheet{padding-bottom:84px}
         var lit = L === state;
         L.lens.visible = L.ring.visible = false;
         L.disc.visible = L.glow.visible = lit;
+        L.glow.scale.set(1.45, 1.45, 1);
         L.spill.visible = false;
         L.core.visible = false;
       });
