@@ -314,25 +314,20 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
 body.detail-open .sheet{padding-bottom:84px}
 </style>
 <style>
-/* 신문 장치: 조금 더 짙은 회색 종이와 종이 결, 단 사이 세로선, 섹터 칸의 가는 구분선 */
+/* 신문 장치: 조금 더 짙은 회색 종이와 종이 결, 섹터 칸 사이를 가로지르는 가는 구분선 */
 :root{--ground:#C6C6C4;--sheet:#D6D6D4;--note:#ECECEA;--rule:#A9A9A7;--muted:#555555}
 .sheet{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29' opacity='0.17'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29' opacity='0.06'/%3E%3C/svg%3E")}
 .ghead{border-bottom:1px solid var(--rule)}
-.sigs{gap:0}
-.sig{padding:0 22px}
-.sig:first-child{padding-left:0}
-.sig:last-child{padding-right:0}
-.sig{position:relative}
-.sig + .sig::before{content:"";position:absolute;left:0;top:12px;bottom:8px;width:1px;background:var(--rule)}
-.slist{gap:0;padding-top:0}
-.slist li{position:relative}
-.slist li:nth-child(n+4)::after{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:var(--rule)}
-.slist li:not(:nth-child(3n+1))::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:var(--rule)}
+.sigs{gap:0 72px}
+.sigs .tile::after{content:none}
+.slist{gap:0;padding-top:0;background:
+  linear-gradient(var(--rule),var(--rule)) no-repeat 33.333% 50% / 1px 90%,
+  linear-gradient(var(--rule),var(--rule)) no-repeat 66.667% 50% / 1px 90%,
+  linear-gradient(var(--rule),var(--rule)) no-repeat 50% 33.333% / 94% 1px,
+  linear-gradient(var(--rule),var(--rule)) no-repeat 50% 66.667% / 94% 1px}
 .slist .tile{border:0}
 @media (max-width:720px){
-  .sig{padding:0 7px}
-  .sig:first-child{padding-left:0}
-  .sig:last-child{padding-right:0}
+  .sigs{gap:0 24px}
   .slist{gap:0;padding-top:0}
 }
 </style>
