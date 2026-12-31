@@ -128,7 +128,7 @@ body.letter-open .sheet{filter:blur(5px)}
 </style>
   <div class="home" id="front">
     <section class="lead" aria-label="머리기사">
-      <p class="today"><span>오늘의 신호</span><span class="light big" data-s="y" role="img" aria-label="노란불"><i></i><i></i><i></i></span></p>
+      <p class="today"><span>오늘의 증시</span></p>
       <h2>올해 마지막 거래일, 시장은 큰 방향 없이 차분하게 한 해를 마무리했습니다.</h2>
     </section>
     <div class="secbar">
@@ -280,6 +280,35 @@ body.letter-open .letter-layer{opacity:1;visibility:visible;transition:opacity .
 .go:hover{background:var(--ink);color:var(--note)}
 .go{display:block;width:100%;margin-top:26px;border:1px solid var(--ink);padding:12px;min-height:48px;font-family:var(--serif);font-size:16px}
 @media (max-width:480px){.letter{padding:28px 24px 24px}.letter .body p{font-size:16.5px;line-height:1.8}}
+</style>
+<style>
+/* 화면 높이에 맞춰 여백과 크기가 함께 줄어들어, 낮은 화면에서도 안내 문구까지 한 화면에 들어오게 한다 */
+.sheet{padding-top:clamp(16px,5.4vh,46px);padding-bottom:clamp(10px,2.6vh,22px)}
+.masthead h1{font-size:clamp(50px,9vh,74px);padding:clamp(8px,2.4vh,20px) 0 clamp(6px,2vh,16px)}
+.lead{padding:clamp(8px,2.4vh,20px) 0 clamp(8px,2.6vh,22px)}
+.today{gap:clamp(6px,1.4vh,12px);margin-bottom:clamp(4px,1.6vh,14px)}
+.today .light.big.gl{--th:clamp(66px,13vh,105px);height:var(--th);width:calc(var(--th)*2.54);margin:calc(var(--th)*-0.17) calc(var(--th)*-0.515) calc(var(--th)*-0.19)}
+.secbar{padding:clamp(6px,1.7vh,14px) 0 clamp(2px,.7vh,6px)}
+.ghead{min-height:clamp(36px,6.2vh,50px)}
+.tile{min-height:clamp(30px,5.6vh,45px)}
+.slist{grid-auto-rows:minmax(clamp(44px,7.2vh,58px),1fr)}
+.slist .tile{min-height:0}
+.closing{padding-top:clamp(6px,1.6vh,14px)}
+@media (max-height:700px){.lead h2{line-height:1.6}}
+@media (max-width:720px){
+  .sheet{padding-top:clamp(10px,3.6vh,26px);padding-bottom:clamp(8px,1.9vh,14px)}
+  .masthead h1{font-size:clamp(34px,6.5vh,47px);padding:clamp(6px,2.4vh,18px) 0 clamp(5px,2vh,15px)}
+  .lead{padding:clamp(6px,2.2vh,16px) 0 clamp(6px,2.4vh,18px)}
+  .today{gap:clamp(5px,1.3vh,10px);margin-bottom:clamp(3px,1.3vh,10px)}
+  .today .light.big.gl{--th:clamp(56px,12.5vh,90px)}
+  .secbar{padding:clamp(5px,1.6vh,12px) 0 clamp(2px,.5vh,4px)}
+  .ghead{min-height:clamp(34px,6.6vh,48px)}
+  .tile{min-height:clamp(30px,6.3vh,46px)}
+  .slist{grid-auto-rows:minmax(clamp(46px,8.6vh,64px),1fr)}
+  .slist .tile{min-height:0}
+  .closing{padding-top:clamp(4px,1.3vh,10px)}
+}
+body.detail-open .sheet{padding-bottom:84px}
 </style>
 <div class="letter-layer" id="layer">
   <section class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-to">
